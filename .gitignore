@@ -1,4 +1,6 @@
 xdg-shell-protocol.c
 xdg-shell-protocol.h
+wayland-tablet-protocol.c
+wayland-tablet-protocol.h
 wev
 wev.1
