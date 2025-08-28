@@ -642,6 +642,21 @@ static void xdg_toplevel_configure(void *data,
 			case XDG_TOPLEVEL_STATE_TILED_BOTTOM:
 				printf("tiled-bottom ");
 				break;
+			case XDG_TOPLEVEL_STATE_SUSPENDED:
+				printf("suspended ");
+				break;
+			case XDG_TOPLEVEL_STATE_CONSTRAINED_LEFT:
+				printf("constrained-left ");
+				break;
+			case XDG_TOPLEVEL_STATE_CONSTRAINED_RIGHT:
+				printf("constrained-right ");
+				break;
+			case XDG_TOPLEVEL_STATE_CONSTRAINED_TOP:
+				printf("constrained-top ");
+				break;
+			case XDG_TOPLEVEL_STATE_CONSTRAINED_BOTTOM:
+				printf("constrained-bottom ");
+				break;
 			}
 		}
 		printf("\n");
@@ -654,9 +669,47 @@ static void xdg_toplevel_close(void *data, struct xdg_toplevel *xdg_toplevel) {
 	proxy_log(state, (struct wl_proxy *)xdg_toplevel, "close", "\n");
 }
 
+static void xdg_toplevel_configure_bounds(void *data,
+		struct xdg_toplevel *xdg_toplevel, int32_t width, int32_t height) {
+	struct wev_state *state = data;
+	proxy_log(state, (struct wl_proxy *)xdg_toplevel, "configure_bounds",
+			"width: %d; height: %d\n", width, height);
+}
+
+static void xdg_toplevel_wm_capabilities(void *data,
+		struct xdg_toplevel *xdg_toplevel, struct wl_array *capabilities) {
+	struct wev_state *state = data;
+	int n = proxy_log(state, (struct wl_proxy *)xdg_toplevel, "wm_capabilities", "");
+	if (n != 0) {
+		if (capabilities->size > 0) {
+			printf("\n" SPACER);
+		}
+		enum xdg_toplevel_wm_capabilities *cap;
+		wl_array_for_each(cap, capabilities) {
+			switch (*cap) {
+			case XDG_TOPLEVEL_WM_CAPABILITIES_WINDOW_MENU:
+				printf("window-menu ");
+				break;
+			case XDG_TOPLEVEL_WM_CAPABILITIES_MAXIMIZE:
+				printf("maximize ");
+				break;
+			case XDG_TOPLEVEL_WM_CAPABILITIES_MINIMIZE:
+				printf("minimize ");
+				break;
+			case XDG_TOPLEVEL_WM_CAPABILITIES_FULLSCREEN:
+				printf("fullscreen ");
+				break;
+			}
+		}
+		printf("\n");
+	}
+}
+
 static const struct xdg_toplevel_listener xdg_toplevel_listener = {
 	.configure = xdg_toplevel_configure,
 	.close = xdg_toplevel_close,
+	.configure_bounds = xdg_toplevel_configure_bounds,
+	.wm_capabilities = xdg_toplevel_wm_capabilities,
 };
 
 static void xdg_surface_configure(
@@ -1377,7 +1430,7 @@ static void registry_global(void *data, struct wl_registry *wl_registry,
 		{ &wl_compositor_interface, 4, (void **)&state->compositor },
 		{ &wl_seat_interface, 9, (void **)&state->seat },
 		{ &wl_shm_interface, 1, (void **)&state->shm },
-		{ &xdg_wm_base_interface, 2, (void **)&state->wm_base },
+		{ &xdg_wm_base_interface, 7, (void **)&state->wm_base },
 		{ &wl_data_device_manager_interface, 3,
 			(void **)&state->data_device_manager },
 		{ &zwp_tablet_manager_v2_interface, 2, (void **)&state->tablet_manager },
