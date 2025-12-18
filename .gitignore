@@ -1,3 +1,5 @@
+wayland.c
+wayland.h
 xdg-shell-protocol.c
 xdg-shell-protocol.h
 wayland-tablet-protocol.c
