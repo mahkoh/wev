@@ -375,6 +375,8 @@ static const char *key_state_str(uint32_t state) {
 		return "released";
 	case WL_KEYBOARD_KEY_STATE_PRESSED:
 		return "pressed";
+	case WL_KEYBOARD_KEY_STATE_REPEATED:
+		return "repeated";
 	default:
 		return "unknown";
 	}
@@ -389,7 +391,7 @@ static void wl_keyboard_key(void *data, struct wl_keyboard *wl_keyboard,
 
 	char buf[128];
 	xkb_keysym_t sym = xkb_state_key_get_one_sym(wev_state->xkb_state, key + 8);
-	uint32_t keycode = state == WL_KEYBOARD_KEY_STATE_PRESSED ? key + 8 : 0;
+	uint32_t keycode = state != WL_KEYBOARD_KEY_STATE_RELEASED ? key + 8 : 0;
 
 	if (n != 0) {
 		xkb_keysym_get_name(sym, buf, sizeof(buf));
@@ -1428,7 +1430,7 @@ static void registry_global(void *data, struct wl_registry *wl_registry,
 		void **ptr;
 	} handles[] = {
 		{ &wl_compositor_interface, 4, (void **)&state->compositor },
-		{ &wl_seat_interface, 9, (void **)&state->seat },
+		{ &wl_seat_interface, 10, (void **)&state->seat },
 		{ &wl_shm_interface, 1, (void **)&state->shm },
 		{ &xdg_wm_base_interface, 7, (void **)&state->wm_base },
 		{ &wl_data_device_manager_interface, 3,
