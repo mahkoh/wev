@@ -11,9 +11,9 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include <wayland-client-core.h>
-#include <wayland-client-protocol.h>
 #include <xkbcommon/xkbcommon.h>
 #include "shm.h"
+#include "wayland.h"
 #include "xdg-shell-protocol.h"
 #include "wayland-tablet-protocol.h"
 
@@ -440,6 +440,11 @@ static void wl_keyboard_repeat_info(void *data, struct wl_keyboard *wl_keyboard,
 			"rate: %d keys/sec; delay: %d ms\n", rate, delay);
 }
 
+static void wl_keyboard_frame(void *data, struct wl_keyboard *wl_keyboard) {
+	struct wev_state *state = data;
+	proxy_log(state, (struct wl_proxy *)wl_keyboard, "frame", "\n");
+}
+
 static const struct wl_keyboard_listener wl_keyboard_listener = {
 	.keymap = wl_keyboard_keymap,
 	.enter = wl_keyboard_enter,
@@ -447,6 +452,7 @@ static const struct wl_keyboard_listener wl_keyboard_listener = {
 	.key = wl_keyboard_key,
 	.modifiers = wl_keyboard_modifiers,
 	.repeat_info = wl_keyboard_repeat_info,
+	.frame = wl_keyboard_frame,
 };
 
 void wl_touch_down(void *data, struct wl_touch *wl_touch,
@@ -1430,7 +1436,7 @@ static void registry_global(void *data, struct wl_registry *wl_registry,
 		void **ptr;
 	} handles[] = {
 		{ &wl_compositor_interface, 4, (void **)&state->compositor },
-		{ &wl_seat_interface, 10, (void **)&state->seat },
+		{ &wl_seat_interface, 11, (void **)&state->seat },
 		{ &wl_shm_interface, 1, (void **)&state->shm },
 		{ &xdg_wm_base_interface, 7, (void **)&state->wm_base },
 		{ &wl_data_device_manager_interface, 3,
